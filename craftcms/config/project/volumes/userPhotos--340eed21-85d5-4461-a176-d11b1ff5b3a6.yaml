@@ -42,6 +42,7 @@ fieldLayouts:
 fs: localPrivate
 handle: userPhotos
 name: 'User Photos'
+propagationMethod: custom
 sortOrder: 2
 subpath: ''
 titleTranslationKeyFormat: null
