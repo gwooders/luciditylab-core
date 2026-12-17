@@ -42,6 +42,7 @@ fieldLayouts:
 fs: localWebRoot
 handle: siteAssets
 name: 'Site Assets'
+propagationMethod: custom
 sortOrder: 1
 subpath: site
 titleTranslationKeyFormat: null

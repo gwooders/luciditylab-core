@@ -1,4 +1,4 @@
-dateModified: 1797523935
+dateModified: 1797524473
 email:
   fromEmail: $MAIL_FROM_ADDRESS
   fromName: 'Lucidity Lab Core'
@@ -180,5 +180,5 @@ system:
   edition: team
   live: true
   name: 'Lucidity Lab Core'
-  schemaVersion: 5.10.0.0
+  schemaVersion: 5.12.0.2
   timeZone: America/Los_Angeles
