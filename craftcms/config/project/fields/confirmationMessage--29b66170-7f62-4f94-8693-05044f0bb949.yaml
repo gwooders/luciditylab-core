@@ -1,16 +1,40 @@
 columnSuffix: null
 handle: confirmationMessage
-instructions: 'Body of the acknowledgement email sent to the visitor.'
+instructions: 'Body of the acknowledgement email sent to the visitor. Links, bold, italics and lists come through in the email. Put a visitor’s answer in with its field handle in braces, like {firstName}.'
 name: 'Confirmation Message'
 searchable: false
 settings:
-  byteLimit: null
-  charLimit: null
-  code: false
-  initialRows: 5
-  multiline: true
-  placeholder: null
-  uiMode: normal
+  availableTransforms: ''
+  availableVolumes: ''
+  characterLimit: null
+  css: null
+  cssFile: null
+  defaultTransform: null
+  defaultUploadLocationSubpath: null
+  defaultUploadLocationVolume: null
+  fullGraphqlData: true
+  headingLevels: false
+  imageEntryTypeUid: null
+  imageFieldUid: null
+  imageMode: img
+  js: null
+  jsFile: null
+  options: null
+  parseEmbeds: false
+  purifierConfig: null
+  purifyHtml: true
+  showUnpermittedFiles: false
+  showUnpermittedVolumes: false
+  showWordCount: false
+  sourceEditingGroups: null
+  toolbar:
+    - bold
+    - italic
+    - link
+    - '|'
+    - bulletedList
+    - numberedList
+  wordLimit: null
 translationKeyFormat: null
 translationMethod: none
-type: craft\fields\PlainText
+type: craft\ckeditor\Field

@@ -7,15 +7,25 @@ use craft\helpers\App;
 use craft\helpers\Assets;
 use craft\web\Controller;
 use craft\web\UploadedFile;
+use craft\web\View;
+use luciditylab\craftFormBuilder\events\SubmitEvent;
 use luciditylab\craftFormBuilder\FormBuilderPlugin;
 use yii\web\BadRequestHttpException;
 use yii\web\Response;
 
 class SubmitController extends Controller
 {
+    /**
+     * @event SubmitEvent Triggered after a visitor's submission is saved and its emails are sent
+     */
+    public const EVENT_AFTER_SUBMIT = 'afterSubmit';
+
     protected array|int|bool $allowAnonymous = ['index'];
 
     private const MIN_ELAPSED_SECONDS = 3;
+
+    // site template that replaces the plugin's confirmation email, when it exists
+    private const SITE_CONFIRMATION_TEMPLATE = '_emails/form-confirmation';
 
     public function actionIndex(): ?Response
     {
@@ -48,6 +58,16 @@ class SubmitController extends Controller
             return $this->failureResponse($form, $payload, $errors);
         }
 
+        // checked once the fields are valid, so Cloudflare isn't asked about
+        // submissions that would fail anyway
+        $turnstile = FormBuilderPlugin::getInstance()->turnstile;
+
+        if ($form->enableCaptcha && $turnstile->getIsEnabled() && !$turnstile->verify($request->getBodyParam('cf-turnstile-response'), $request->getUserIP())) {
+            return $this->failureResponse($form, $payload, [
+                'turnstile' => 'Please confirm you’re not a robot, then try again.',
+            ]);
+        }
+
         $submission = FormBuilderPlugin::getInstance()->submissions->save(
             $form,
             $payload,
@@ -66,6 +86,21 @@ class SubmitController extends Controller
                 $this->sendConfirmation($form, $payload, $definitions);
             } catch (\Throwable $e) {
                 Craft::error("Form Builder: confirmation email failed for submission {$submission->id}: {$e->getMessage()}", __METHOD__);
+            }
+        }
+
+        // lets the site pass the submission on (analytics, CRM). A failing
+        // listener mustn't cost the visitor their submission
+        if ($this->hasEventHandlers(self::EVENT_AFTER_SUBMIT)) {
+            try {
+                $this->trigger(self::EVENT_AFTER_SUBMIT, new SubmitEvent([
+                    'form' => $form,
+                    'submission' => $submission,
+                    'payload' => $payload,
+                    'definitions' => $definitions,
+                ]));
+            } catch (\Throwable $e) {
+                Craft::error("Form Builder: an after-submit listener failed for submission {$submission->id}: {$e->getMessage()}", __METHOD__);
             }
         }
 
@@ -270,17 +305,50 @@ class SubmitController extends Controller
             return;
         }
 
-        $plugin = FormBuilderPlugin::getInstance();
-        $body = (string)($form->confirmationMessage ?? '');
+        $forms = FormBuilderPlugin::getInstance()->forms;
+        $html = $forms->messageHtml((string)($form->confirmationMessage ?? ''));
 
-        if (trim($body) === '') {
+        if (trim(strip_tags($html)) === '') {
             return;
         }
 
+        // forms without a confirmation subject keep the original wording
+        $subject = trim((string)($form->confirmationSubject ?? ''));
+        $subject = $subject !== ''
+            ? $forms->interpolate($subject, $payload, $form)
+            : "Thank you — {$form->title}";
+
+        $html = $forms->interpolate($html, $payload, $form, true);
+        $text = $forms->htmlToText($html);
+
         $message = Craft::$app->getMailer()->compose()
             ->setTo($to)
-            ->setSubject("Thank you — {$form->title}")
-            ->setTextBody($plugin->forms->interpolate($body, $payload, $form));
+            ->setSubject($subject)
+            ->setTextBody($text);
+
+        // the HTML version; if it can't be made, the plain text still goes
+        try {
+            $firstParagraph = preg_split('/\n\s*\n/', $text)[0] ?? '';
+            $variables = [
+                'form' => $form,
+                'payload' => $payload,
+                'subject' => $subject,
+                'preheader' => mb_substr(preg_replace('/\s+/', ' ', $firstParagraph), 0, 140),
+                // inline-styled to match the plugin's template
+                'message' => $forms->emailHtml($html),
+                // as the editor wrote it, for site templates that style it themselves
+                'messageHtml' => $html,
+            ];
+            $view = Craft::$app->getView();
+
+            // a site brands its confirmations with its own template; otherwise the plugin's neutral one
+            $message->setHtmlBody($view->doesTemplateExist(self::SITE_CONFIRMATION_TEMPLATE, View::TEMPLATE_MODE_SITE)
+                ? $view->renderTemplate(self::SITE_CONFIRMATION_TEMPLATE, $variables, View::TEMPLATE_MODE_SITE)
+                : $view->renderTemplate('form-builder/_email/confirmation', $variables, View::TEMPLATE_MODE_CP)
+            );
+        } catch (\Throwable $e) {
+            Craft::error("Form Builder: confirmation HTML failed for form {$form->id}: {$e->getMessage()}", __METHOD__);
+        }
 
         $fromAddress = trim((string)($form->fromAddress ?? ''));
 
@@ -312,6 +380,16 @@ class SubmitController extends Controller
     private function successResponse(Form $form, array $payload): ?Response
     {
         $redirect = $form->redirectUrl->value ?? null;
+        $message = (string)($form->successMessage ?? 'Thank you, your message has been sent.');
+
+        // fetch submissions (components/form.js) swap in the success state without a reload
+        if ($this->request->getAcceptsJson()) {
+            return $this->asJson([
+                'success' => true,
+                'message' => $message,
+                'redirect' => $redirect ?: null,
+            ]);
+        }
 
         if ($redirect) {
             return $this->redirect($redirect);
@@ -319,7 +397,7 @@ class SubmitController extends Controller
 
         Craft::$app->getSession()->setFlash('formBuilderSuccess', [
             'formId' => $form->id,
-            'message' => (string)($form->successMessage ?? 'Thank you, your message has been sent.'),
+            'message' => $message,
         ]);
 
         return $this->redirectToPostedUrl();
@@ -327,6 +405,14 @@ class SubmitController extends Controller
 
     private function failureResponse(Form $form, array $payload, array $errors): ?Response
     {
+        if ($this->request->getAcceptsJson()) {
+            return $this->asJson([
+                'success' => false,
+                'message' => 'Please check the form for errors.',
+                'errors' => $errors,
+            ])->setStatusCode(400);
+        }
+
         Craft::$app->getUrlManager()->setRouteParams([
             'formBuilderErrors' => [$form->id => $errors],
             'formBuilderValues' => [$form->id => $payload],

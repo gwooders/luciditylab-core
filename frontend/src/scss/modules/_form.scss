@@ -66,3 +66,90 @@
     justify-content: flex-end;
   }
 }
+
+/*=============================================
+  Layouts: Split and Stacked (cards)
+=============================================*/
+
+// the default layout: the card doesn't exist as far as the grid is concerned
+.contact-form__card {
+  display: contents;
+}
+
+// both put the form on a card: split sits the heading beside a short form,
+// stacked puts it above a longer one
+.contact-form--layout-split,
+.contact-form--layout-stacked {
+  .contact-form__card {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    @include px(gap, 32px);
+    @include px(padding, 32px 20px);
+    @include px(border-radius, 16px);
+    border: 1px solid rgba($bodyColour, 0.1);
+
+    @include mq(large) {
+      @include px(border-radius, 24px);
+    }
+  }
+
+  .contact-form__header,
+  .contact-form__body {
+    grid-column: auto;
+    margin: 0;
+  }
+}
+
+.contact-form--layout-split .contact-form__card {
+  align-items: center;
+
+  @include mq(large) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    @include px(gap, 64px);
+    @include px(padding, 72px 64px);
+  }
+}
+
+// longer forms: the copy sits above the card, and both are centred where the
+// default layout puts its form, so the form reads top to bottom at a
+// comfortable width
+.contact-form--layout-stacked {
+  .contact-form__header,
+  .contact-form__card {
+    grid-column: 1 / -1;
+
+    @include mq(medium, large) {
+      grid-column: 2 / span ($gridColumnsMedium - 2);
+    }
+
+    @include mq(large) {
+      grid-column: 3 / span ($gridColumnsLarge - 4);
+    }
+  }
+
+  .contact-form__header {
+    @include px(margin-bottom, 32px);
+  }
+
+  .contact-form__card {
+    background-color: rgba($bodyColour, 0.03);
+
+    @include mq(large) {
+      @include px(padding, 48px 56px);
+    }
+  }
+}
+
+.module--bg-dark,
+.module--bg-primary,
+.module--bg-secondary {
+  &.contact-form--layout-split .contact-form__card,
+  &.contact-form--layout-stacked .contact-form__card {
+    border-color: rgba($bodyColourInverse, 0.2);
+  }
+
+  &.contact-form--layout-stacked .contact-form__card {
+    background-color: rgba($bodyColourInverse, 0.05);
+  }
+}

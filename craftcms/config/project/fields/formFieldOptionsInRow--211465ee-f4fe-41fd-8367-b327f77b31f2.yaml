@@ -1,0 +1,13 @@
+columnSuffix: null
+handle: formFieldOptionsInRow
+instructions: 'Shows the options side by side as buttons, for short answers like a 0–10 scale.'
+name: 'Options in a row'
+searchable: false
+settings:
+  default: false
+  offLabel: null
+  onLabel: null
+  showLabelsInCards: false
+translationKeyFormat: null
+translationMethod: none
+type: craft\fields\Lightswitch

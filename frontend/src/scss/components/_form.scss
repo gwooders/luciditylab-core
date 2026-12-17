@@ -212,6 +212,61 @@
   }
 }
 
+// "Options in a row": short answers side by side as equal buttons, like a
+// 0–10 scale. A grid keeps every button the same width, so when there isn't
+// room for one row they wrap into even rows. Each input stays over its button,
+// invisible but clickable and focusable, so the group still works as a normal
+// set of radios or checkboxes
+.form__options--row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(2.5rem, 1fr));
+  @include px(gap, 6px);
+
+  .form__option {
+    position: relative;
+
+    input[type='radio'],
+    input[type='checkbox'] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+    }
+
+    label {
+      @include flexbox($align: center, $justify: center);
+      width: 100%;
+      @include px(min-height, 44px);
+      @include px(padding, 0 6px);
+      color: $inputColour;
+      text-align: center;
+      background-color: $inputBackground;
+      border: $inputBorderWidth solid $inputBorderColour;
+      @include px(border-radius, $inputBorderRadius);
+      @include transition(background-color 150ms ease, border-color 150ms ease, color 150ms ease);
+    }
+
+    @include hover {
+      label {
+        border-color: $inputBorderColourHover;
+      }
+    }
+
+    input:checked + label {
+      color: $inputBackground;
+      background-color: $inputColour;
+      border-color: $inputColour;
+    }
+
+    input:focus-visible + label {
+      outline: $focusRingWidth solid $focusRingColour;
+      @include px(outline-offset, $focusRingOffset);
+    }
+  }
+}
+
 /*=============================================
   Section Heading
 =============================================*/
@@ -288,10 +343,52 @@
   border: 1px solid rgba($stateErrorColour, 0.3);
 }
 
+// an error about the whole form (like Turnstile's), under the fields
+.form__error--form {
+  width: 100%;
+}
+
+// replaces the form once it's sent: the first line of the success message is
+// the title, the rest the body
 .form__success {
-  color: $stateSuccessColour;
+  @include flexbox($align: flex-start, $gap: 12px);
+  color: $bodyColour;
   background-color: $stateSuccessBackground;
   border: 1px solid rgba($stateSuccessColour, 0.3);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.form__success-icon {
+  @include flexbox($align: center, $justify: center);
+  flex: none;
+  @include px(width, 28px);
+  @include px(height, 28px);
+  border-radius: 50%;
+  color: $bodyColourInverse;
+  background-color: $stateSuccessColour;
+
+  @media (prefers-reduced-motion: no-preference) {
+    path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: form-tick-draw 0.45s 0.15s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+    }
+  }
+}
+
+.form__success-title {
+  font-weight: 600;
+}
+
+.form__success-body {
+  @include px(margin-top, 2px);
+}
+
+@keyframes form-tick-draw {
+  to { stroke-dashoffset: 0; }
 }
 
 /*=============================================
@@ -313,6 +410,77 @@
   &[disabled] {
     opacity: 0.6;
     cursor: not-allowed;
+  }
+}
+
+// fetch submit in flight (js/components/form.js)
+.is-busy .form__submit {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/*=============================================
+  Variants
+=============================================*/
+
+// options.variant in craft.formBuilder.render(): stacked gives a full-width button
+.form--stacked {
+  .form__actions,
+  .form__submit {
+    width: 100%;
+  }
+}
+
+// one row: fields + button, with visually hidden labels (stacks on mobile)
+.form--inline {
+  @include flexbox($direction: column, $gap: 10px);
+
+  @include mq(small) {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .form__fields {
+    flex: 1;
+    margin: 0;
+  }
+
+  .form__actions {
+    margin: 0;
+  }
+}
+
+/*=============================================
+  Turnstile
+=============================================*/
+
+// Cloudflare Turnstile works out of sight: clipped, and out of the layout so
+// it adds no gaps. It only takes up room when it needs a click
+// (js/components/form.js)
+.form__turnstile {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+
+  &.is-interactive {
+    position: static;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    @include px(margin-top, $formGap);
+  }
+}
+
+// inline forms give the widget a row of its own
+.form--inline:has(.form__turnstile.is-interactive) {
+  flex-wrap: wrap;
+
+  .form__turnstile {
+    flex-basis: 100%;
+    margin-top: 0;
   }
 }
 
@@ -369,5 +537,23 @@
 
   .form__select {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+
+  .form__options--row .form__option {
+    label {
+      color: $bodyColourInverse;
+      background-color: rgba($bodyColourInverse, 0.08);
+      border-color: rgba($bodyColourInverse, 0.3);
+    }
+
+    input:checked + label {
+      color: $bodyColour;
+      background-color: $bodyColourInverse;
+      border-color: $bodyColourInverse;
+    }
+  }
+
+  .form__success {
+    color: $bodyColourInverse;
   }
 }

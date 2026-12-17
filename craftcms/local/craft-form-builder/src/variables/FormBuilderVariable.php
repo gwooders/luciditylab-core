@@ -39,6 +39,8 @@ class FormBuilderVariable
             'options' => $options,
             // signed so the spam check can trust the render time
             'timestamp' => Craft::$app->getSecurity()->hashData((string)time()),
+            // forms with spam protection also get Turnstile, once the site has keys
+            'turnstileSiteKey' => $form->enableCaptcha ? $plugin->turnstile->getSiteKey() : null,
         ], View::TEMPLATE_MODE_SITE);
 
         return Template::raw($html);

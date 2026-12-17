@@ -57,6 +57,22 @@ fieldLayouts:
             warning: null
             width: 100
           -
+            dateAdded: null
+            editCondition: null
+            elementCondition: null
+            elementEditCondition: null
+            fieldUid: 211465ee-f4fe-41fd-8367-b327f77b31f2 # Options in a row
+            handle: null
+            instructions: null
+            label: null
+            required: false
+            tip: null
+            type: craft\fieldlayoutelements\CustomField
+            uid: 098ff0bd-8e27-4770-8c48-347a70d0acda
+            userCondition: null
+            warning: null
+            width: 100
+          -
             dateAdded: '2026-08-05T00:00:00+00:00'
             editCondition: null
             elementCondition: null

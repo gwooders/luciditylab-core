@@ -1,14 +1,35 @@
-{% if success %}
-    <div class="form__success" role="status">
-        {{ success }}
-    </div>
-{% endif %}
+{% do registerScript('component', 'form') %}
 
-<form class="form" method="post" accept-charset="UTF-8" enctype="multipart/form-data" novalidate>
+{# 'default', 'stacked' (full-width button) or 'inline' (fields and button in one row) #}
+{% set variant = options.variant ?? 'default' %}
+{% set anchor = options.anchor ?? null %}
+
+{# The first line of the success message is the headline, the rest the detail #}
+{% macro successState(message) %}
+    {% set lines = (message ?? '')|trim|split("\n") %}
+    <div class="form__success" role="status">
+        <span class="form__success-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" pathLength="1"/></svg>
+        </span>
+        <div class="form__success-text">
+            <p class="form__success-title">{{ lines|first }}</p>
+            {% if lines|length > 1 %}
+                <p class="form__success-body">{{ lines|slice(1)|join(' ')|trim }}</p>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}
+
+{% if success %}
+    {{ _self.successState(success) }}
+{% else %}
+
+<form class="form form--{{ variant }}" method="post" accept-charset="UTF-8" enctype="multipart/form-data" novalidate data-form-builder>
     {{ csrfInput() }}
     {{ actionInput('form-builder/submit') }}
     {{ hiddenInput('formId', form.id) }}
-    {{ redirectInput(craft.app.request.pathInfo) }}
+    {# without JS, land back on the form rather than the top of the page #}
+    {{ redirectInput(craft.app.request.pathInfo ~ (anchor ? '#' ~ anchor : '')) }}
 
     {% if form.enableCaptcha %}
         <div class="form__hp" aria-hidden="true" style="position:absolute;left:-9999px;">
@@ -54,8 +75,16 @@
 
                 <div class="form__field form__field--{{ def.width }}{{ hasError ? ' form__field--error' }}">
 
-                    {% if def.type != 'formFieldConsent' %}
-                        <label class="form__label" for="{{ fieldId }}">
+                    {% set isGroup = def.type in ['formFieldRadio', 'formFieldCheckbox'] %}
+
+                    {% if isGroup %}
+                        {# names the whole group (aria-labelledby below), so it isn't a label for one input #}
+                        <span class="form__label{{ variant == 'inline' ? ' u-sr-only' }}" id="{{ fieldId }}-label">
+                            {{ def.label }}
+                            {% if def.required %}<span class="form__required" aria-hidden="true">*</span>{% endif %}
+                        </span>
+                    {% elseif def.type != 'formFieldConsent' %}
+                        <label class="form__label{{ variant == 'inline' ? ' u-sr-only' }}" for="{{ fieldId }}">
                             {{ def.label }}
                             {% if def.required %}<span class="form__required" aria-hidden="true">*</span>{% endif %}
                         </label>
@@ -108,7 +137,7 @@
                             {% if def.required %}required{% endif %}
                             {% if hasError %}aria-invalid="true"{% endif %}
                         >
-                            {% if not def.allowMultiple %}
+                            {% if not def.allowMultiple and not (def.options|filter(o => o.default)|length) %}
                                 <option value="">Please select…</option>
                             {% endif %}
                             {% for option in def.options %}
@@ -119,10 +148,16 @@
                             {% endfor %}
                         </select>
 
-                    {% elseif def.type in ['formFieldRadio', 'formFieldCheckbox'] %}
+                    {% elseif isGroup %}
 
                         {% set isRadio = def.type == 'formFieldRadio' %}
-                        <div class="form__options" role="group" aria-labelledby="{{ fieldId }}-label">
+                        <div
+                            class="form__options{{ def.optionsInRow ? ' form__options--row' }}"
+                            role="{{ isRadio ? 'radiogroup' : 'group' }}"
+                            aria-labelledby="{{ fieldId }}-label"
+                            {% if commonAttrs['aria-describedby'] %}aria-describedby="{{ commonAttrs['aria-describedby'] }}"{% endif %}
+                            {% if isRadio and def.required %}aria-required="true"{% endif %}
+                        >
                             {% for option in def.options %}
                                 {% set optId = fieldId ~ '-' ~ loop.index %}
                                 {% set checked = value is not null
@@ -153,7 +188,11 @@
                                 {% if def.required %}required{% endif %}
                             >
                             <label for="{{ fieldId }}">
-                                {{ def.consentText }}
+                                {# "{privacy}" in the text links to options.privacyUrl, when the site passes one #}
+                                {% set policy = (options.privacyUrl ?? null)
+                                    ? tag('a', { text: 'privacy policy'|t('form-builder'), href: options.privacyUrl, target: '_blank', rel: 'noopener' })
+                                    : 'privacy policy'|t('form-builder') %}
+                                {{ (def.consentText ?? '')|e|replace({ '{privacy}': policy })|raw }}
                                 {% if def.required %}<span class="form__required" aria-hidden="true">*</span>{% endif %}
                             </label>
                         </div>
@@ -188,4 +227,13 @@
             {{ form.submitButtonLabel ?: 'Submit' }}
         </button>
     </div>
+
+    {# Cloudflare Turnstile checks in the background; it only shows itself if Cloudflare wants a click #}
+    {% if turnstileSiteKey %}
+        <div class="form__turnstile" data-turnstile-sitekey="{{ turnstileSiteKey }}"></div>
+    {% endif %}
+
+    <template data-form-success>{{ _self.successState(form.successMessage ?? 'Thank you, your message has been sent.') }}</template>
 </form>
+
+{% endif %}

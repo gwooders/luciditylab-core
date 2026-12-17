@@ -1,4 +1,4 @@
-dateModified: 1786565942
+dateModified: 1797508800
 email:
   fromEmail: $MAIL_FROM_ADDRESS
   fromName: 'Lucidity Lab Core'
@@ -95,6 +95,7 @@ meta:
     45040e64-9bc2-4fdb-8e5a-1dc946778109: 'Video URL' # Video URL
     68772a88-75f9-482d-b871-e5b976677a8e: Link # Link
     079544bf-cd35-4f05-8095-761cb8c3a1a4: Instructions # Instructions
+    211465ee-f4fe-41fd-8367-b327f77b31f2: 'Options in a row' # Options in a row
     327636c6-2ab4-4877-8208-1315913ce380: 'No Follow' # No Follow
     558523a3-bca3-4060-a5f3-c05ae6af7d77: 'Enable Spam Protection' # Enable Spam Protection
     658185d5-c09a-4ab9-86e8-91740aac1f19: Placeholder # Placeholder
@@ -146,6 +147,7 @@ meta:
     f98f832b-2c58-4235-8331-e887e7c4edfa: 'Section Heading' # Section Heading
     f2709dba-0a79-4642-9ab4-f00824138e4a: 'Dropdown Field' # Dropdown Field
     f83396a7-4923-4c2b-96b2-542bbd87154f: 'Modules Page' # Modules Page
+    f120320f-3b0a-4667-931f-b6e3bec5d5f9: 'Confirmation Subject' # Confirmation Subject
     fb85ee94-9fe4-4da7-8230-ad28cba1f9ef: 'File Upload Field' # File Upload Field
 plugins:
   _heading-tag-field:
