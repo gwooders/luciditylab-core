@@ -26,7 +26,7 @@
 
 <form class="form form--{{ variant }}" method="post" accept-charset="UTF-8" enctype="multipart/form-data" novalidate data-form-builder>
     {{ csrfInput() }}
-    {{ actionInput('form-builder/submit') }}
+    {{ actionInput('luciditylab-form-builder/submit') }}
     {{ hiddenInput('formId', form.id) }}
     {# without JS, land back on the form rather than the top of the page #}
     {{ redirectInput(craft.app.request.pathInfo ~ (anchor ? '#' ~ anchor : '')) }}

@@ -13,7 +13,7 @@
     },
     "extra": {
         "name": "Form Builder",
-        "handle": "form-builder",
+        "handle": "luciditylab-form-builder",
         "description": "Renders forms built with the Form entry type, handles submissions, sends notifications, and stores messages against each form.",
         "developer": "LucidityLab",
         "developerUrl": "https://luciditylab.co.uk",
