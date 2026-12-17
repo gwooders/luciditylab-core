@@ -150,10 +150,6 @@ meta:
     f120320f-3b0a-4667-931f-b6e3bec5d5f9: 'Confirmation Subject' # Confirmation Subject
     fb85ee94-9fe4-4da7-8230-ad28cba1f9ef: 'File Upload Field' # File Upload Field
 plugins:
-  _heading-tag-field:
-    edition: standard
-    enabled: true
-    schemaVersion: 1.0.0
   asset-registry:
     edition: standard
     enabled: true
