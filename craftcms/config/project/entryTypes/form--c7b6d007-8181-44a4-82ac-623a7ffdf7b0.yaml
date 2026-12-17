@@ -79,6 +79,22 @@ fieldLayouts:
         elementCondition: null
         elements:
           -
+            dateAdded: '2026-12-17T12:00:00+00:00'
+            editCondition: null
+            elementCondition: null
+            elementEditCondition: null
+            fieldUid: a1c7ea55-79a4-4c6b-ac16-3ff73d7d25f6 # Layout Variant
+            handle: null
+            instructions: 'Split puts the heading beside the form, for short forms like a newsletter signup. Stacked puts it above the form, for longer ones. Both show the form on a card; Default doesn’t.'
+            label: null
+            required: false
+            tip: null
+            type: craft\fieldlayoutelements\CustomField
+            uid: ec994dcd-b0a4-459d-baf5-d8a29ecc2413
+            userCondition: null
+            warning: null
+            width: 100
+          -
             dateAdded: '2026-05-08T18:49:32+00:00'
             editCondition: null
             elementCondition: null

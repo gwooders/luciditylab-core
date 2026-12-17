@@ -93,6 +93,20 @@ services:
     networks:
       - craft
 
+  # Mailpit: catches every email sent locally, so nothing reaches real inboxes.
+  # Craft sends to mailpit:1025; read the mail at http://localhost:8025
+  mailpit:
+    container_name: ${COMPOSE_PROJECT_NAME:-craftcms}-mailpit
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+    environment:
+      # Craft always logs in to SMTP, so accept any credentials over plain SMTP
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+    networks:
+      - craft
+
 networks:
   craft:
     driver: bridge

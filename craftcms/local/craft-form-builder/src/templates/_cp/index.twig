@@ -8,10 +8,11 @@
 {# forms are not localised, so the site menu would be misleading #}
 {% set showSiteMenu = false %}
 
-{% if currentUser.can('formBuilder:saveForms') or currentUser.admin %}
-    {% set buttons %}
+{# Craft 5's layout shows header buttons from the actionButton block #}
+{% block actionButton %}
+    {% if currentUser.can('formBuilder:saveForms') or currentUser.admin %}
         <a href="{{ url('form-builder/forms/new') }}" class="btn submit add icon">
             {{ "New form"|t('form-builder') }}
         </a>
-    {% endset %}
-{% endif %}
+    {% endif %}
+{% endblock %}

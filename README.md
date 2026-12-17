@@ -168,6 +168,28 @@ npm run dev
 - 🌐 **Frontend:** http://localhost:8000
 - 🛠️ **Control Panel:** http://localhost:8000/admin
 - 🗄️ **phpMyAdmin:** http://localhost:8080
+- ✉️ **Mailpit (every email the site sends locally):** http://localhost:8025
+
+## ✉️ Email and Forms
+
+Craft sends through SMTP using the `MAIL_*` values in `.env`. The sender name is the **Email** settings' From Name (`project.yaml` → `email.fromName`), so set it per site.
+
+- **Local:** mail goes to Mailpit, so nothing reaches real inboxes. Open http://localhost:8025 to read it.
+- **Staging / production:** use your provider's SMTP relay. `MAIL_FROM_ADDRESS` must be on a domain you've authenticated with that provider (SPF, DKIM and DMARC), or messages will be rejected or land in spam.
+
+Send a test email:
+
+```bash
+docker-compose exec php php craft mailer/test --to=you@example.com
+```
+
+Each form sets its own recipients, notification subject and confirmation email in the control panel (Forms → a form). The confirmation message is rich text: links, bold, italics and lists come through, and `{fieldHandle}` puts in a visitor's answer (escaped, so nobody can inject links). Links starting with `/` get the site's address.
+
+- **Confirmation emails** go as HTML with a plain-text part. The plugin's neutral template (`local/craft-form-builder/src/templates/_email/confirmation.twig`) uses the site's name and URL. To brand them, add `templates/_emails/form-confirmation.twig`: it gets `subject`, `preheader`, `message` (inline-styled, links made absolute), `messageHtml` (as the editor wrote it), `form` and `payload`.
+- **Spam protection:** forms with it on get a honeypot, a 3-second timer and, once `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are set, [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/). Turnstile loads when someone starts filling a form in and usually stays invisible. `.env.example.dev` uses Cloudflare's always-pass test keys.
+- **Submitting:** `frontend/src/js/components/form.js` submits with fetch and swaps in the success message without a reload. The first line of the success message is the headline, the rest the detail. Without JavaScript the form posts normally and returns to its anchor.
+- **Consent text** can include `{privacy}`, which becomes a link when the template passes `privacyUrl` to `craft.formBuilder.render(form, { privacyUrl: … })`.
+- **After-submit hook:** site modules can pass submissions on (a CRM, analytics) by listening for `SubmitController::EVENT_AFTER_SUBMIT`. A failing listener is logged and never costs the visitor their submission.
 
 ## 🛠️ Development
 

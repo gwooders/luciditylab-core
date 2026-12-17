@@ -5,31 +5,47 @@
 {% set classAlignment = 'module--align-' ~ (block.textAlignment ?? 'left') %}
 {% set classBackground = 'module--bg-' ~ (block.backgroundColour ?? 'none') %}
 {% set classPadding = 'module--padding-' ~ (block.paddingSize ?? 'none') %}
-{% set classList = "#{classAlignment} #{classBackground} #{classPadding}" %}
+{# split and stacked both put the form on a card; anything else is the default layout #}
+{% set layout = (block.layoutVariant.value ?? null) ?: 'default' %}
+{% set classLayout = 'contact-form--layout-' ~ (layout in ['split', 'stacked'] ? layout : 'default') %}
+{% set classList = "#{classLayout} #{classAlignment} #{classBackground} #{classPadding}" %}
 
 {% set formEntry = block.form.one() %}
 
 <section class="contact-form module {{ classList }}"{% if block.anchorId %} id="{{ block.anchorId }}"{% endif %}>
     <div class="column">
 
-        {% if block.heading or block.introText %}
-            <div class="contact-form__header module__text">
-                {{ headingTag(block.heading, 'module__heading u-h1') }}
-                {% if block.introText %}
-                    <p class="contact-form__intro module__intro">{{ block.introText }}</p>
-                {% endif %}
-            </div>
+        {% set header %}
+            {% if block.heading or block.introText %}
+                <div class="contact-form__header module__text">
+                    {{ headingTag(block.heading, 'module__heading u-h1') }}
+                    {% if block.introText %}
+                        <p class="contact-form__intro module__intro">{{ block.introText }}</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endset %}
+
+        {# stacked keeps the copy above the card, so the card holds only the form #}
+        {% if layout == 'stacked' %}
+            {{ header }}
         {% endif %}
 
-        {% if formEntry %}
-            <div class="contact-form__body">
-                {% if formEntry.bodyText %}
-                    <div class="contact-form__copy module__copy">{{ formEntry.bodyText|raw }}</div>
-                {% endif %}
+        <div class="contact-form__card">
+            {% if layout != 'stacked' %}
+                {{ header }}
+            {% endif %}
 
-                {{ craft.formBuilder.render(formEntry) }}
-            </div>
-        {% endif %}
+            {% if formEntry %}
+                <div class="contact-form__body">
+                    {% if formEntry.bodyText %}
+                        <div class="contact-form__copy module__copy">{{ formEntry.bodyText|raw }}</div>
+                    {% endif %}
+
+                    {{ craft.formBuilder.render(formEntry, { anchor: block.anchorId }) }}
+                </div>
+            {% endif %}
+        </div>
 
     </div>
 </section>

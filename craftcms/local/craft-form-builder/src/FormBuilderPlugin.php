@@ -4,10 +4,12 @@ namespace luciditylab\craftFormBuilder;
 use Craft;
 use craft\base\Plugin;
 use craft\events\DefineFieldLayoutElementsEvent;
+use craft\events\DefineFieldLayoutFieldsEvent;
 use craft\events\RegisterComponentTypesEvent;
 use craft\events\RegisterTemplateRootsEvent;
 use craft\events\RegisterUrlRulesEvent;
 use craft\events\RegisterUserPermissionsEvent;
+use craft\fieldlayoutelements\TitleField;
 use craft\models\FieldLayout;
 use craft\services\Elements;
 use craft\services\Fields;
@@ -20,6 +22,7 @@ use luciditylab\craftFormBuilder\fieldlayoutelements\SubmissionsElement;
 use luciditylab\craftFormBuilder\fields\FormsField;
 use luciditylab\craftFormBuilder\services\FormsService;
 use luciditylab\craftFormBuilder\services\SubmissionsService;
+use luciditylab\craftFormBuilder\services\TurnstileService;
 use luciditylab\craftFormBuilder\variables\FormBuilderVariable;
 use yii\base\Event;
 
@@ -36,12 +39,14 @@ class FormBuilderPlugin extends Plugin
         $this->setComponents([
             'forms' => FormsService::class,
             'submissions' => SubmissionsService::class,
+            'turnstile' => TurnstileService::class,
         ]);
 
         $this->registerTemplateRoots();
         $this->registerElementType();
         $this->registerFieldType();
         $this->registerLayoutElement();
+        $this->registerTitleField();
         $this->registerCpRoutes();
         $this->registerPermissions();
         $this->registerTwigVariable();
@@ -130,6 +135,24 @@ class FormBuilderPlugin extends Plugin
                 }
 
                 $event->elements[] = SubmissionsElement::class;
+            }
+        );
+    }
+
+    // Forms are named the way Craft names categories and tags: a mandatory
+    // Title field, which Craft adds to any form layout that's missing it
+    private function registerTitleField(): void
+    {
+        Event::on(
+            FieldLayout::class,
+            FieldLayout::EVENT_DEFINE_NATIVE_FIELDS,
+            function(DefineFieldLayoutFieldsEvent $event) {
+                /** @var FieldLayout $layout */
+                $layout = $event->sender;
+
+                if ($layout->type === Form::class) {
+                    $event->fields[] = TitleField::class;
+                }
             }
         );
     }
