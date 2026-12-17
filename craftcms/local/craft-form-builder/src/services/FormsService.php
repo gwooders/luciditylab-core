@@ -7,9 +7,17 @@ use DOMElement;
 use DOMNode;
 use DOMText;
 use luciditylab\craftFormBuilder\elements\Form;
+use luciditylab\craftFormBuilder\fieldlayoutelements\SubmissionsElement;
+use craft\base\FieldLayoutElement;
+use craft\fieldlayoutelements\CustomField;
+use craft\fieldlayoutelements\Heading;
+use craft\fieldlayoutelements\HorizontalRule;
+use craft\fieldlayoutelements\TitleField;
 use craft\helpers\Html;
 use craft\helpers\StringHelper;
 use craft\helpers\UrlHelper;
+use craft\models\FieldLayout;
+use craft\models\FieldLayoutTab;
 use yii\base\Component;
 
 class FormsService extends Component
@@ -26,8 +34,108 @@ class FormsService extends Component
         'formFieldHidden',
     ];
 
+    // The Form layout a new site starts with (Forms → Settings), by tab. Strings
+    // are UI elements; arrays are fields by handle, with any layout settings
+    private const DEFAULT_LAYOUT = [
+        'Form' => [
+            'title',
+            'rule',
+            ['field' => 'bodyText', 'label' => 'Form Introduction', 'instructions' => 'Optional copy shown above the form fields, e.g. a privacy note or an indication of response times.'],
+            ['field' => 'formFields', 'required' => true],
+            ['field' => 'submitButtonLabel', 'width' => 50],
+            ['field' => 'successMessage', 'required' => true],
+        ],
+        'Settings' => [
+            ['heading' => 'Notification Email'],
+            ['field' => 'recipients', 'required' => true],
+            ['field' => 'emailSubject'],
+            ['field' => 'fromName', 'width' => 50],
+            ['field' => 'fromAddress', 'width' => 50],
+            ['field' => 'replyToAddress', 'width' => 50],
+            'rule',
+            ['heading' => 'Visitor Confirmation'],
+            ['field' => 'sendConfirmation'],
+            ['field' => 'confirmationSubject'],
+            ['field' => 'confirmationMessage'],
+            'rule',
+            ['heading' => 'After Submission'],
+            ['field' => 'redirectUrl'],
+            ['field' => 'enableCaptcha'],
+        ],
+        'Submissions' => [
+            'submissions',
+        ],
+    ];
+
     // the body text style in _email/confirmation.twig
     private const EMAIL_TEXT_STYLE = "font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:16px;line-height:24px;color:#1A1A1A;mso-line-height-rule:exactly;";
+
+    /**
+     * Gives a site without a Form layout the default one. The layout lives in
+     * the database, not project config, so a new site would otherwise start
+     * with forms that have nothing to fill in. A layout an admin has saved,
+     * even an empty one, is left alone. Waits until the form fields exist:
+     * on a fresh install the plugin is installed before project config adds
+     * them. Fields a site has removed are left out.
+     */
+    public function ensureDefaultFieldLayout(): bool
+    {
+        $fields = Craft::$app->getFields();
+
+        if ($fields->getLayoutByType(Form::class, false) || !$fields->getFieldByHandle('formFields')) {
+            return false;
+        }
+
+        $layout = new FieldLayout(['type' => Form::class]);
+        $tabs = [];
+
+        foreach (self::DEFAULT_LAYOUT as $name => $items) {
+            $tab = new FieldLayoutTab(['layout' => $layout, 'name' => $name]);
+            $tab->setElements(array_values(array_filter(array_map(
+                fn(string|array $item) => $this->defaultLayoutElement($item),
+                $items
+            ))));
+            $tabs[] = $tab;
+        }
+
+        $layout->setTabs($tabs);
+
+        if (!$fields->saveLayout($layout)) {
+            Craft::error('Form Builder: couldn’t save the default Form field layout', __METHOD__);
+            return false;
+        }
+
+        Craft::info('Form Builder: created the default Form field layout', __METHOD__);
+        return true;
+    }
+
+    private function defaultLayoutElement(string|array $item): ?FieldLayoutElement
+    {
+        if (is_string($item)) {
+            return match ($item) {
+                'title' => new TitleField(['label' => 'Form Name']),
+                'rule' => new HorizontalRule(),
+                'submissions' => new SubmissionsElement(),
+            };
+        }
+
+        if (isset($item['heading'])) {
+            return new Heading(['heading' => $item['heading']]);
+        }
+
+        $field = Craft::$app->getFields()->getFieldByHandle($item['field']);
+
+        if (!$field) {
+            return null;
+        }
+
+        return new CustomField($field, [
+            'label' => $item['label'] ?? null,
+            'instructions' => $item['instructions'] ?? null,
+            'required' => $item['required'] ?? false,
+            'width' => $item['width'] ?? 100,
+        ]);
+    }
 
     public function getFieldDefinitions(Form $form): array
     {

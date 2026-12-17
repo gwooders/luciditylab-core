@@ -13,6 +13,7 @@ use craft\fieldlayoutelements\TitleField;
 use craft\models\FieldLayout;
 use craft\services\Elements;
 use craft\services\Fields;
+use craft\services\ProjectConfig;
 use craft\services\UserPermissions;
 use craft\web\UrlManager;
 use craft\web\View;
@@ -28,7 +29,7 @@ use yii\base\Event;
 
 class FormBuilderPlugin extends Plugin
 {
-    public string $schemaVersion = '1.1.0';
+    public string $schemaVersion = '1.2.0';
 
     public bool $hasCpSection = true;
 
@@ -51,6 +52,24 @@ class FormBuilderPlugin extends Plugin
         $this->registerPermissions();
         $this->registerTwigVariable();
         $this->registerTranslations();
+        $this->registerDefaultFieldLayout();
+    }
+
+    protected function afterInstall(): void
+    {
+        // adding the plugin to a site that already has the form fields
+        $this->forms->ensureDefaultFieldLayout();
+    }
+
+    // A fresh install adds the form fields after installing the plugin, so the
+    // default layout waits for project config to finish applying
+    private function registerDefaultFieldLayout(): void
+    {
+        Event::on(
+            ProjectConfig::class,
+            ProjectConfig::EVENT_AFTER_APPLY_CHANGES,
+            fn() => $this->forms->ensureDefaultFieldLayout()
+        );
     }
 
     public function getCpNavItem(): ?array

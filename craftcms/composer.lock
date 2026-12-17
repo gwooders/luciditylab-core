@@ -2415,7 +2415,7 @@
             "dist": {
                 "type": "path",
                 "url": "./local/craft-form-builder",
-                "reference": "0029c1de38d66200bb70c7692edd082594d658b8"
+                "reference": "12232a851d3bc1097b8f6b194868b37e23fcee4b"
             },
             "require": {
                 "craftcms/cms": "^5.3.0"
@@ -2428,7 +2428,7 @@
                 "developer": "LucidityLab",
                 "developerUrl": "https://luciditylab.co.uk",
                 "class": "luciditylab\\craftFormBuilder\\FormBuilderPlugin",
-                "schemaVersion": "1.1.0",
+                "schemaVersion": "1.2.0",
                 "hasCpSettings": false,
                 "hasCpSection": true
             },

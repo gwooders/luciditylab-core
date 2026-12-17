@@ -18,7 +18,7 @@
         "developer": "LucidityLab",
         "developerUrl": "https://luciditylab.co.uk",
         "class": "luciditylab\\craftFormBuilder\\FormBuilderPlugin",
-        "schemaVersion": "1.1.0",
+        "schemaVersion": "1.2.0",
         "hasCpSettings": false,
         "hasCpSection": true
     }
