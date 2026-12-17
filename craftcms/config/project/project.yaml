@@ -1,4 +1,4 @@
-dateModified: 1797524473
+dateModified: 1797527000
 email:
   fromEmail: $MAIL_FROM_ADDRESS
   fromName: 'Lucidity Lab Core'
@@ -162,14 +162,14 @@ plugins:
     edition: standard
     enabled: true
     schemaVersion: 1.0.0
-  form-builder:
-    edition: standard
-    enabled: true
-    schemaVersion: 1.2.0
   heading-tag-field:
     edition: standard
     enabled: true
     schemaVersion: 1.0.0
+  luciditylab-form-builder:
+    edition: standard
+    enabled: true
+    schemaVersion: 1.2.0
   theme-editor:
     edition: standard
     enabled: true

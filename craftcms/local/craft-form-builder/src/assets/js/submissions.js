@@ -44,7 +44,7 @@
     if (!row || !detail) return;
 
     try {
-      const { data } = await Craft.sendActionRequest('GET', 'form-builder/submissions/detail', {
+      const { data } = await Craft.sendActionRequest('GET', 'luciditylab-form-builder/submissions/detail', {
         params: { id: row.dataset.fbSubmission },
       });
 
@@ -66,7 +66,7 @@
     const makeRead = button.dataset.fbToggleRead !== '1';
 
     try {
-      const { data } = await Craft.sendActionRequest('POST', 'form-builder/submissions/toggle-read', {
+      const { data } = await Craft.sendActionRequest('POST', 'luciditylab-form-builder/submissions/toggle-read', {
         data: { id: row.dataset.fbSubmission, read: makeRead ? 1 : 0 },
       });
 
@@ -79,7 +79,7 @@
 
   async function markAllRead(root, formId, button) {
     try {
-      await Craft.sendActionRequest('POST', 'form-builder/submissions/mark-all-read', {
+      await Craft.sendActionRequest('POST', 'luciditylab-form-builder/submissions/mark-all-read', {
         data: { formId },
       });
 

@@ -182,12 +182,14 @@ class FormBuilderPlugin extends Plugin
             UrlManager::class,
             UrlManager::EVENT_REGISTER_CP_URL_RULES,
             function(RegisterUrlRulesEvent $event) {
-                $event->rules['form-builder'] = 'form-builder/forms/index';
-                $event->rules['form-builder/forms'] = 'form-builder/forms/index';
-                $event->rules['form-builder/forms/new'] = 'form-builder/forms/create';
+                // CP pages keep their short form-builder/ URLs; the controllers live
+                // under the plugin's handle
+                $event->rules['form-builder'] = 'luciditylab-form-builder/forms/index';
+                $event->rules['form-builder/forms'] = 'luciditylab-form-builder/forms/index';
+                $event->rules['form-builder/forms/new'] = 'luciditylab-form-builder/forms/create';
                 $event->rules['form-builder/forms/<elementId:\d+>'] = 'elements/edit';
-                $event->rules['form-builder/settings'] = 'form-builder/settings/index';
-                $event->rules['form-builder/settings/field-layout'] = 'form-builder/settings/save-field-layout';
+                $event->rules['form-builder/settings'] = 'luciditylab-form-builder/settings/index';
+                $event->rules['form-builder/settings/field-layout'] = 'luciditylab-form-builder/settings/save-field-layout';
             }
         );
     }
@@ -232,9 +234,11 @@ class FormBuilderPlugin extends Plugin
 
     private function registerTranslations(): void
     {
-        // the plugin ships no translation files; fall back to the source string
+        // the plugin ships no translation files; fall back to the source string.
+        // Craft only registers a category for the plugin's handle, and the
+        // strings use form-builder, so this one is always ours
         Craft::$app->getI18n()->translations['form-builder'] ??= [
-            'class' => \yii\i18n\PhpMessageSource::class,
+            'class' => \craft\i18n\PhpMessageSource::class,
             'sourceLanguage' => 'en',
             'basePath' => __DIR__ . '/translations',
             'forceTranslation' => true,
