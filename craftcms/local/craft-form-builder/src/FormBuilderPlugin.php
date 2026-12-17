@@ -234,9 +234,11 @@ class FormBuilderPlugin extends Plugin
 
     private function registerTranslations(): void
     {
-        // the plugin ships no translation files; fall back to the source string
+        // the plugin ships no translation files; fall back to the source string.
+        // Craft only registers a category for the plugin's handle, and the
+        // strings use form-builder, so this one is always ours
         Craft::$app->getI18n()->translations['form-builder'] ??= [
-            'class' => \yii\i18n\PhpMessageSource::class,
+            'class' => \craft\i18n\PhpMessageSource::class,
             'sourceLanguage' => 'en',
             'basePath' => __DIR__ . '/translations',
             'forceTranslation' => true,
