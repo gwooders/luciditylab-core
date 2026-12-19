@@ -30,12 +30,14 @@ class AssetRegistryPlugin extends Plugin
 
                 $styleTags = '';
                 foreach ($registry->getStylesheets() as $path) {
-                    $styleTags .= "<link rel=\"stylesheet\" href=\"/assets/css/themes/{$theme}/{$path}.css\">\n";
+                    $href = $registry->url("css/themes/{$theme}/{$path}.css");
+                    $styleTags .= "<link rel=\"stylesheet\" href=\"{$href}\">\n";
                 }
 
                 $scriptTags = '';
                 foreach ($registry->getScripts() as $path) {
-                    $scriptTags .= "<script type=\"module\" src=\"/assets/js/{$path}.js\"></script>\n";
+                    $src = $registry->url("js/{$path}.js");
+                    $scriptTags .= "<script type=\"module\" src=\"{$src}\"></script>\n";
                 }
 
                 $event->output = str_replace('<!--REGISTERED_STYLES-->', $styleTags, $event->output);

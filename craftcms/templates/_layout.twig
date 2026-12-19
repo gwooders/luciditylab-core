@@ -17,7 +17,7 @@
         </main>
         {% include "structure/footer" %}        
         {% block scriptsExtra %}{% endblock %}
-        <script src="/assets/js/main.js" type="text/javascript"></script>
+        <script src="{{ assetUrl('js/main.js') }}" type="text/javascript"></script>
         {{ renderRegisteredScripts() }}
     </body>
 </html>
