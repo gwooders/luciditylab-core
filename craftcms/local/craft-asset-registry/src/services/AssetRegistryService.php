@@ -1,6 +1,7 @@
 <?php
 namespace luciditylab\craftAssetRegistry\services;
 
+use Craft;
 use yii\base\Component;
 
 class AssetRegistryService extends Component
@@ -26,5 +27,15 @@ class AssetRegistryService extends Component
     public function getScripts(): array
     {
         return array_values($this->scripts);
+    }
+
+    // url of a built frontend file in web/assets, stamped with its build time so browsers and cdns can keep it until the next deploy, e.g. url('js/main.js')
+    public function url(string $path): string
+    {
+        $path = ltrim($path, '/');
+        $file = Craft::getAlias('@webroot/assets/' . $path);
+        $version = is_file($file) ? filemtime($file) : null;
+
+        return '/assets/' . $path . ($version ? '?v=' . $version : '');
     }
 }

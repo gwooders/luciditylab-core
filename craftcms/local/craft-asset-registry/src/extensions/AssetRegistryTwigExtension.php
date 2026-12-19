@@ -14,6 +14,7 @@ class AssetRegistryTwigExtension extends AbstractExtension
             new TwigFunction('registerScript', [$this, 'registerScript']),
             new TwigFunction('renderRegisteredStyles', fn() => '<!--REGISTERED_STYLES-->', ['is_safe' => ['html']]),
             new TwigFunction('renderRegisteredScripts', fn() => '<!--REGISTERED_SCRIPTS-->', ['is_safe' => ['html']]),
+            new TwigFunction('assetUrl', [$this, 'assetUrl']),
         ];
     }
 
@@ -25,5 +26,11 @@ class AssetRegistryTwigExtension extends AbstractExtension
     public function registerScript(string $category, string $name): void
     {
         Craft::$app->plugins->getPlugin('asset-registry')->assetRegistry->registerScript($category, $name);
+    }
+
+    // versioned url of a built frontend file: {{ assetUrl('js/main.js') }}
+    public function assetUrl(string $path): string
+    {
+        return Craft::$app->plugins->getPlugin('asset-registry')->assetRegistry->url($path);
     }
 }
