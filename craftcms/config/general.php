@@ -21,6 +21,8 @@ return GeneralConfig::create()
     ->preloadSingles()
     // Prevent user enumeration attacks
     ->preventUserEnumeration()
+    // don't announce the cms in every response's headers
+    ->sendPoweredByHeader(false)
     // servers run queued jobs (like form emails) from cron every minute; craft's own runner only starts on full page loads
     ->runQueueAutomatically(App::env('CRAFT_ENVIRONMENT') === 'dev')
     // Set the @webroot alias so the clear-caches command knows where to find CP resources
