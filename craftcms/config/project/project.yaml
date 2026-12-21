@@ -1,4 +1,4 @@
-dateModified: 1797527000
+dateModified: 1797858718
 email:
   fromEmail: $MAIL_FROM_ADDRESS
   fromName: 'Lucidity Lab Core'
@@ -43,6 +43,7 @@ meta:
     3bc7cd83-daef-4202-9fa5-a3a8caad775a: 'Media Type' # Media Type
     3bdc3b6b-d913-46b2-858b-db459000e0b1: 'Meta Description' # Meta Description
     03d37338-393e-464d-bd7f-9876e35c8309: Media # Media
+    3e6af4af-71c4-43dd-933b-98b631b45872: 'X handle' # X handle
     4a3fdc4c-a7d5-4910-a28a-6e236090cc3a: 'Allow Multiple Selections' # Allow Multiple Selections
     04b5630b-27b2-41ae-ba8a-3e428cacd36d: 'Input Type' # Input Type
     4c041fab-6a61-4afa-bbfe-e27d6f5dd4e0: 'Page Builder' # Page Builder
