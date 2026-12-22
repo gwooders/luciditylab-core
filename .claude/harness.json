@@ -1,0 +1,30 @@
+{
+  "rm_recursive_allowed_extra": [
+    "craftcms/web/cpresources",
+    "craftcms/storage/runtime",
+    "craftcms/web/assets",
+    "frontend/dist",
+    "frontend/node_modules",
+    "craftcms/vendor"
+  ],
+  "db_hosts_allowed": [
+    "localhost",
+    "127.0.0.1",
+    "::1",
+    "db",
+    "mysql",
+    "mariadb",
+    "redis"
+  ],
+  "blocked_regexes_extra": [
+    "craft\\s+(migrate/down|project-config/apply\\s+--force|db/backup\\s+/|db/restore)",
+    "(vendor/bin/)?dep(\\.phar)?\\s+deploy"
+  ],
+  "protected_paths_extra": [
+    "craftcms/config/license.key",
+    "*/license.key",
+    "craftcms/web/.htaccess",
+    "deploy.php",
+    "DEPLOY.md"
+  ]
+}
