@@ -1,6 +1,10 @@
 # Secrets — never commit
 /.env
 
+# Craft licence key: core is public and ships none. Each site commits its own
+# with `git add -f` (see "Craft licence key" in the README).
+/config/license.key
+
 # Dependencies (composer.lock IS committed, so installs are reproducible)
 /vendor
 
