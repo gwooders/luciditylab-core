@@ -15,6 +15,7 @@ class AssetRegistryTwigExtension extends AbstractExtension
             new TwigFunction('renderRegisteredStyles', fn() => '<!--REGISTERED_STYLES-->', ['is_safe' => ['html']]),
             new TwigFunction('renderRegisteredScripts', fn() => '<!--REGISTERED_SCRIPTS-->', ['is_safe' => ['html']]),
             new TwigFunction('assetUrl', [$this, 'assetUrl']),
+            new TwigFunction('inlineStyle', [$this, 'inlineStyle'], ['is_safe' => ['html']]),
         ];
     }
 
@@ -32,5 +33,11 @@ class AssetRegistryTwigExtension extends AbstractExtension
     public function assetUrl(string $path): string
     {
         return Craft::$app->plugins->getPlugin('asset-registry')->assetRegistry->url($path);
+    }
+
+    // a built stylesheet inlined in the page: {{ inlineStyle('js/main.css') }}
+    public function inlineStyle(string $path): string
+    {
+        return Craft::$app->plugins->getPlugin('asset-registry')->assetRegistry->inlineStyle($path);
     }
 }

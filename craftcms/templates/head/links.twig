@@ -4,8 +4,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
 
 {# ES6 Vendor Styles #}
-<link rel="stylesheet" href="{{ assetUrl('js/main.css') }}">
+{{ inlineStyle('js/main.css') }}
 
 {# Main Stylesheet + Page Layout #}
-<link rel="stylesheet" href="{{ assetUrl('css/themes/' ~ theme ~ '/main.css') }}">
-<link rel="stylesheet" href="{{ assetUrl('css/themes/' ~ theme ~ '/structure/layout.css') }}">
+{{ inlineStyle('css/themes/' ~ theme ~ '/main.css') }}
+{{ inlineStyle('css/themes/' ~ theme ~ '/structure/layout.css') }}
