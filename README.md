@@ -6,7 +6,7 @@ This repository serves as the foundational starting point for all client website
 
 ## 🍴 Forking this core project
 
-1. Create a new project repository in GitHub.
+1. Create a new **private** project repository in GitHub. It has to be private because it will hold the site's Craft licence key.
 2. Open your terminal in your projects directory and run the following, replacing `userName` and `newRepo` with your project name matching the repository you just created.
 ```bash
 git clone https://github.com/gwoodmandev/luciditylab-core.git newRepo
@@ -32,6 +32,7 @@ ports:
 6. Remove this entire section [Forking this core project](#forking-this-core-project).
 7. Commit and push these changes with this optional commit message: `chore(setup): new project setup complete` 
 8. Branch off into `develop`. (This is where you'll be building out from. This branch should reflect anything on staging prior to release)
+9. Once Craft is installed, commit the site's own licence key: see [Craft licence key](#craft-licence-key). Core doesn't come with one.
 
 ## 📁 Project Structure
 
@@ -145,6 +146,25 @@ Follow the prompts to set up:
 - Site URL: `http://localhost:8000`
 - Admin username and password
 - Admin email
+
+#### Craft licence key
+
+Core is public, so it doesn't include a licence key and ignores `craftcms/config/license.key`. Each site gets its own key and commits it to its private repo:
+
+1. On your local install, sign in to the control panel (http://localhost:8000/admin) as an admin. Craft requests a key and writes it to `craftcms/config/license.key`. Do this locally: Craft only requests a key when `CRAFT_ALLOW_ADMIN_CHANGES` is on, and it's off on staging and production.
+2. From the site's project root, commit the key. The first add needs `-f` because the file is ignored. After that it stays tracked.
+
+```bash
+git add -f craftcms/config/license.key
+git commit -m "chore(craft): add the site's licence key"
+```
+
+> ⚠️ Don't do step 2 in core itself: anything committed there is public.
+
+**Merging core into an existing site:** core used to track a key, so the merge that removes it also affects the site's copy.
+
+- **The site has its own key:** the merge stops with a modify/delete conflict on `craftcms/config/license.key`. Keep the site's file with `git add craftcms/config/license.key`, then commit the merge.
+- **The site still uses core's key:** the merge deletes the file. Follow the two steps above to get the site its own key before you deploy.
 
 ### 5. Set Up Frontend Build Tools (Optional)
 
