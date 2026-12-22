@@ -28,10 +28,10 @@ class AssetRegistryPlugin extends Plugin
                 $theme = Craft::$app->getGlobals()->getSetByHandle('configuration')->theme ?? 'default';
                 $registry = $this->assetRegistry;
 
+                // inline, so no stylesheet blocks the first paint
                 $styleTags = '';
                 foreach ($registry->getStylesheets() as $path) {
-                    $href = $registry->url("css/themes/{$theme}/{$path}.css");
-                    $styleTags .= "<link rel=\"stylesheet\" href=\"{$href}\">\n";
+                    $styleTags .= $registry->inlineStyle("css/themes/{$theme}/{$path}.css");
                 }
 
                 $scriptTags = '';

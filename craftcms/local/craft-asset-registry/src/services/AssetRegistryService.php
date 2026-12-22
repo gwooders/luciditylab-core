@@ -38,4 +38,20 @@ class AssetRegistryService extends Component
 
         return '/assets/' . $path . ($version ? '?v=' . $version : '');
     }
+
+    // a built stylesheet in web/assets inlined as a <style>, so it doesn't block rendering; data-asset names it, so a page fetched later can tell which ones it's missing, e.g. inlineStyle('css/themes/default/main.css')
+    public function inlineStyle(string $path): string
+    {
+        $path = ltrim($path, '/');
+        $file = Craft::getAlias('@webroot/assets/' . $path);
+
+        if (!is_file($file)) {
+            Craft::warning("Stylesheet not found: {$path}", __METHOD__);
+            return '';
+        }
+
+        $name = htmlspecialchars($path, ENT_QUOTES);
+
+        return "<style data-asset=\"{$name}\">" . trim(file_get_contents($file)) . "</style>\n";
+    }
 }
